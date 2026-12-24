@@ -6,6 +6,7 @@ rust-version = "1.91"
 description = "API para consultar RUC del Perú con los datos que publica SUNAT"
 repository = "https://github.com/nicolasdelrosario/ruc-peru"
 readme = "README.md"
+license = "MIT"
 publish = false
 
 [dependencies]

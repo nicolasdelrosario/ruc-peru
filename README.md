@@ -177,3 +177,7 @@ Las pruebas usan archivos pequeños con el formato de SUNAT y un servidor local,
 Los datos pertenecen a SUNAT, que los publica en su portal y en la Plataforma Nacional de Datos Abiertos. Este proyecto no tiene relación con SUNAT.
 
 El RUC de una persona natural contiene su DNI. La API no escribe los RUC consultados en su registro. Si guardas o compartes estos datos, cumple la Ley N.º 29733 de protección de datos personales.
+
+## Licencia
+
+El código se distribuye con la [licencia MIT](LICENSE). Los datos de SUNAT mantienen las condiciones de sus portales.
