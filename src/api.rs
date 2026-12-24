@@ -4,7 +4,7 @@ use std::{sync::Arc, time::Duration};
 
 use axum::{
     Json, Router,
-    extract::{MatchedPath, Path, Request, State},
+    extract::{MatchedPath, Path, Request, State, rejection::PathRejection},
     http::{HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -12,11 +12,10 @@ use axum::{
 };
 use serde::Serialize;
 use subtle::ConstantTimeEq;
-use tokio::task::spawn_blocking;
+use tokio::{task::spawn_blocking, time::timeout};
 use tower_http::{
     compression::CompressionLayer,
     set_header::SetResponseHeaderLayer,
-    timeout::TimeoutLayer,
     trace::{DefaultOnResponse, TraceLayer},
 };
 use tracing::{Level, error, info_span};
@@ -173,21 +172,24 @@ impl Modify for Seguridad {
         (status = 400, body = Problema, content_type = "application/problem+json"),
         (status = 401, body = Problema, content_type = "application/problem+json"),
         (status = 404, body = Problema, content_type = "application/problem+json"),
+        (status = 500, body = Problema, content_type = "application/problem+json"),
         (status = 503, body = Problema, content_type = "application/problem+json"),
     ),
     security(("token" = []))
 )]
 async fn consultar(
     State(estado): State<Estado>,
-    Path(ruc): Path<String>,
+    ruc: Result<Path<String>, PathRejection>,
 ) -> Result<Json<Ficha>, Problema> {
+    // La ruta puede traer texto que no es UTF-8.
+    let Path(ruc) = ruc.map_err(|_| RUC_INVALIDO)?;
     let ruc: Ruc = ruc.parse().map_err(|_| RUC_INVALIDO)?;
     let consulta = estado.padron.actual().ok_or(PADRON_NO_DISPONIBLE)?;
     // La búsqueda lee del disco, así que no debe ocupar los hilos que atienden la red.
-    let ficha = spawn_blocking(move || consulta.ficha(ruc))
+    let ficha = timeout(PLAZO, spawn_blocking(move || consulta.ficha(ruc)))
         .await
         .map_err(anyhow::Error::from)
-        .flatten()
+        .and_then(|tarea| tarea?)
         .map_err(|error| {
             error!("falló una consulta: {error:#}");
             ERROR_INTERNO
@@ -265,10 +267,6 @@ pub fn rutas(padron: Arc<Padron>, token: &str) -> Router {
         .layer(SetResponseHeaderLayer::overriding(
             header::CACHE_CONTROL,
             HeaderValue::from_static("no-store"),
-        ))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::GATEWAY_TIMEOUT,
-            PLAZO,
         ))
         .with_state(estado)
 }

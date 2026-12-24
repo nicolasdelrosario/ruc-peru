@@ -130,6 +130,8 @@ async fn los_errores_siguen_el_rfc_9457() {
         ("2099999999a", StatusCode::BAD_REQUEST, "ruc_invalido"),
         ("20000000000", StatusCode::NOT_FOUND, "ruc_no_encontrado"),
         ("AAAAAAAAAAA", StatusCode::BAD_REQUEST, "ruc_invalido"),
+        ("%2020999999991", StatusCode::BAD_REQUEST, "ruc_invalido"),
+        ("%FF%FE", StatusCode::BAD_REQUEST, "ruc_invalido"),
     ] {
         let (recibido, tipo, cuerpo) = ficha(&api, ruc).await;
         assert_eq!(

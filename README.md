@@ -87,6 +87,7 @@ Ten en cuenta estos límites de las fuentes:
 
 - **Trabajadores.** Solo lo informa cerca del 37 % de las empresas activas. SUNAT publica `0` incluso en empresas con cientos de locales, así que la API devuelve `null` en ese caso.
 - **Datos abiertos.** Incluyen al 98,7 % de las empresas activas, pero omiten a muchos contribuyentes dados de baja.
+- **Personas naturales.** SUNAT casi nunca publica su domicilio, así que `domicilio_fiscal` suele ser `null` en los RUC que empiezan con 10, 15 o 17.
 - **Actividad secundaria.** Usa la revisión 3 de la CIIU, sin código. La principal usa la revisión 4 y lleva su código.
 - **Textos recortados.** SUNAT limita el largo de algunos valores, como el nombre de la vía.
 - **Datos que no se publican.** Representantes legales, deuda coactiva, fecha de inicio de actividades, nombre comercial e historial no están en estos archivos. El portal de SUNAT los muestra tras un reCAPTCHA, y este proyecto no lo automatiza.
@@ -109,6 +110,7 @@ Los errores usan `application/problem+json` ([RFC 9457](https://www.rfc-editor.o
 | `400` | `ruc_invalido` | El RUC debe tener once dígitos. |
 | `401` | `no_autorizado` | Falta el token o no es válido. |
 | `404` | `ruc_no_encontrado` | El RUC no figura en el padrón. |
+| `500` | `error_interno` | Falló la lectura de los datos. La causa queda en el registro. |
 | `503` | `padron_no_disponible` | La primera importación sigue en curso. |
 
 ## Rutas
