@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    environment:
+      API_TOKEN: ${API_TOKEN:-}
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-8080}:8080"
+    volumes:
+      - datos:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  datos:

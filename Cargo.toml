@@ -1,0 +1,44 @@
+[package]
+name = "ruc-peru"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.91"
+description = "API para consultar RUC del Perú con los datos que publica SUNAT"
+repository = "https://github.com/nicolasdelrosario/ruc-peru"
+readme = "README.md"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+getrandom = "0.4.4"
+reqwest = "0.13.5"
+scraper = "0.29.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+subtle = "2.6.1"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "signal", "fs", "time", "sync", "io-util"] }
+tower-http = { version = "0.7.1", features = ["trace", "compression-gzip", "set-header", "timeout"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+url = "2.5.9"
+utoipa = "6.0.0"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# La biblioteca es interna: los errores se explican con su contexto.
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+
+[profile.release]
+lto = "thin"
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }

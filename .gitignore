@@ -1,0 +1,8 @@
+/target/
+/data/
+.env
+.env.*
+!.env.example
+.DS_Store
+/compose.override.yaml
+/compose.override.yml
